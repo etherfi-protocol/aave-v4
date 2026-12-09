@@ -9,26 +9,26 @@ on:
 jobs:
   lint:
     name: Prettier lint check
-    uses: bgd-labs/github-workflows/.github/workflows/foundry-lint-prettier.yml@main
+    uses: bgd-labs/github-workflows/.github/workflows/foundry-lint-prettier.yml@dcbed49ea8418294126d01482ce262f6de60c330 # main
   test:
     name: Foundry build n test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: recursive
           token: ${{ secrets.READ_ONLY_PAT || github.token }}
 
       - name: Run Foundry setup
-        uses: bgd-labs/github-workflows/.github/actions/foundry-setup@main
+        uses: bgd-labs/github-workflows/.github/actions/foundry-setup@dcbed49ea8418294126d01482ce262f6de60c330 # main
         with:
           FOUNDRY_VERSION: stable
 
       - name: Run Forge size
-        uses: bgd-labs/github-workflows/.github/actions/foundry-size@main
+        uses: bgd-labs/github-workflows/.github/actions/foundry-size@dcbed49ea8418294126d01482ce262f6de60c330 # main
 
       - name: Run Forge tests
         id: test
-        uses: bgd-labs/github-workflows/.github/actions/foundry-test@main
+        uses: bgd-labs/github-workflows/.github/actions/foundry-test@dcbed49ea8418294126d01482ce262f6de60c330 # main
         with:
           FOUNDRY_PROFILE: ci

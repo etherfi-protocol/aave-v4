@@ -16,6 +16,6 @@ permissions:
 
 jobs:
   comment:
-    uses: bgd-labs/github-workflows/.github/workflows/comment.yml@main
+    uses: bgd-labs/github-workflows/.github/workflows/comment.yml@dcbed49ea8418294126d01482ce262f6de60c330 # main
     secrets:
       READ_ONLY_PAT: ${{ secrets.READ_ONLY_PAT }}
