@@ -339,6 +339,41 @@ library AaveV4EtherfiCashTimelock {
   /// @dev PAXGy collateral-only listing (scripts/etherfi/listings)
   bytes32 internal constant OP_SALT_PAXGY_LISTING =
     keccak256('ETHERFI_CASH_TIMELOCK_OP_PAXGY_LISTING_V1');
+  /// @dev ONE operation: TreasurySpoke.transferOwnership(splitter) +
+  /// splitter.executeOnTreasury(acceptOwnership()) + AccessManager.grantRole(102, FEE_MINTER)
+  /// (scripts/etherfi/treasury)
+  bytes32 internal constant OP_SALT_TREASURY_SPLITTER_HANDOVER =
+    keccak256('ETHERFI_CASH_TIMELOCK_OP_TREASURY_SPLITTER_HANDOVER_V1');
+}
+
+/// @notice TreasuryFeeSplitter deployment parameters (src/etherfi/TreasuryFeeSplitter.sol). The
+/// address depends only on DEPLOYER and SALT (CREATE3), not on the constructor arguments, so the
+/// scripts check the deployed code and parameters separately. Owner is AaveV4EtherfiCash.TIMELOCK,
+/// the TreasurySpoke is AaveV4EtherfiCashSpokes.TREASURY_SPOKE and the allowed Hub is
+/// AaveV4EtherfiCashHubs.CASH_HUB. Not part of the address-book upstream.
+library AaveV4EtherfiCashTreasuryFeeSplitter {
+  /// @dev cash-v3 EtherFiDeployer: CREATE3 factory, only its registered deployers can deploy
+  address internal constant DEPLOYER = 0xFCD957b5913d607BF2222280093421B1e2Af6f30;
+  /// @dev CREATE3 salt; bump the suffix for a new deployment
+  bytes32 internal constant SALT = keccak256('ETHERFI_CASH_TREASURY_FEE_SPLITTER_V1');
+  /// @dev keccak256 of the TreasuryFeeSplitter creation code (without constructor arguments) built
+  /// at the final commit of the Certora report, b35221b713c8c2be39c4f202b9c5fc214e1cd92c, with the
+  /// default foundry.toml profile. The scripts revert if the local build differs; change it only
+  /// for a newly audited version
+  bytes32 internal constant AUDITED_CREATION_CODE_HASH =
+    0xecf23abcd098975f608dc9ff617c5dcbcd2699a08acf3179b2d91ba732fb372a;
+  /// @dev ether.fi Safe (2-of-5, deployed on OP)
+  address internal constant RECIPIENT_A = 0x86fBaEB3D6b5247F420590D303a6ffC9cd523790;
+  /// @dev Aave Collector (OP Mainnet)
+  address internal constant RECIPIENT_B = 0xB2289E329D2F85F1eD31Adbb30eA345278F21bcf;
+  /// @dev recipient A's share in bps; recipient B receives the remaining 20%
+  uint16 internal constant SPLIT_PERCENTAGE_RECIPIENT_A = 80_00;
+  /// @dev PREDICTED: DEPLOYER.getDeterministicAddress(SALT); the scripts assert the pin equals
+  /// the predicted address on every run
+  address internal constant SPLITTER = 0x057704B5E401f30d9baA06803d41c23EFf70923f;
+  /// @dev Operator Safe (AaveV4EtherfiCash.OPERATOR_SAFE): granted HUB_FEE_MINTER_ROLE (102,
+  /// Hub.mintFeeShares only) in the handover operation. Not part of the init code
+  address internal constant FEE_MINTER = 0x23c30c38d73a0D1609ffAAe47aA7d6D1a3e46f03;
 }
 
 /// @notice AccessManager roles of the instance: Aave Roles.sol IDs, the launch payload's curator /
